@@ -1,7 +1,4 @@
 from flask import Flask, jsonify, request
-import json
-import urllib.request
-import urllib.error
 
 app = Flask(__name__, static_folder=".", static_url_path="")
 
@@ -14,7 +11,7 @@ def home():
 @app.route("/api/status")
 def status():
     return jsonify({
-        "message": "BlogBoost AI API is working",
+        "message": "BlogBoost API is working",
         "status": "success"
     })
 
@@ -30,56 +27,29 @@ def generate_blog():
     if len(topic) > 200:
         return jsonify({"error": "Topic is too long"}), 400
 
-    prompt = f"""
-Write an informative, original blog article about: {topic}
+    blog = f"""
+{topic}
 
-Include:
-1. An engaging title
-2. An introduction
-3. Three informative sections with headings
-4. Practical examples
-5. A conclusion
+Introduction:
+{topic} is an interesting topic worth exploring.
+In this article, we will discuss its importance and applications.
 
-Use clear, beginner-friendly English.
-Avoid inventing facts or statistics.
+Benefits of {topic}:
+1. Helps improve knowledge.
+2. Provides useful information.
+3. Creates opportunities for learning.
+
+Practical Tips:
+1. Research the topic carefully.
+2. Use reliable sources.
+3. Organize your ideas with clear headings.
+
+Conclusion:
+Understanding {topic} can help readers learn more about
+its importance and practical applications.
 """
 
-    payload = json.dumps({
-        "model": "llama3.2:1b",
-        "prompt": prompt,
-        "stream": False,
-        "options": {
-            "num_predict": 700
-        }
-    }).encode("utf-8")
-
-    try:
-        ai_request = urllib.request.Request(
-            "http://127.0.0.1:11434/api/generate",
-            data=payload,
-            headers={"Content-Type": "application/json"},
-            method="POST"
-        )
-
-        with urllib.request.urlopen(ai_request, timeout=180) as response:
-            result = json.loads(response.read().decode("utf-8"))
-
-        blog = result.get("response", "").strip()
-
-        if not blog:
-            return jsonify({"error": "AI returned an empty response"}), 502
-
-        return jsonify({"blog": blog})
-
-    except urllib.error.URLError:
-        return jsonify({
-            "error": "Cannot connect to Ollama. Make sure Ollama is running."
-        }), 503
-
-    except Exception:
-        return jsonify({
-            "error": "AI generation failed. Please try again."
-        }), 500
+    return jsonify({"blog": blog})
 
 
 if __name__ == "__main__":
